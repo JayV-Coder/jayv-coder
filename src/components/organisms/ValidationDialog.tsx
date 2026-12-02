@@ -43,7 +43,7 @@ export function ValidationDialog({ chatId, children }: { chatId: string; childre
       <DialogContent className="grid max-h-[85vh] gap-3 overflow-y-auto sm:max-w-[640px]">
         <DialogHeader>
           <Eyebrow>{t("validation.eyebrow")}</Eyebrow>
-          <DialogTitle className="text-xl">{t("validation.dialog.title")}</DialogTitle>
+          <DialogTitle className="text-h2">{t("validation.dialog.title")}</DialogTitle>
           <DialogDescription>{t("validation.dialog.description")}</DialogDescription>
         </DialogHeader>
         {STEP_KINDS.map((kind) => {

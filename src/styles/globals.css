@@ -160,7 +160,9 @@
   --font-plate: "Liberation Sans Narrow", "Inter Variable", ui-sans-serif, sans-serif;
   --font-gate-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* a hierarquia de terminal: títulos em 600, perto do corpo; corpo de 13px.
+  /* a hierarquia de terminal: títulos em 600; corpo de 14px, o mesmo do text-sm.
+     Papéis: título da página h1 (22), título de diálogo, de cartão com nome e
+     número de destaque h2 (18), título de seção h3 (16), subtítulo h4 (14).
      Mono é larga, então a escala é mais curta que a de uma fonte proporcional. */
   --text-h1: 1.375rem;
   --text-h1--line-height: 1.875rem;
@@ -170,7 +172,7 @@
   --text-h3--line-height: 1.5rem;
   --text-h4: 0.875rem;
   --text-h4--line-height: 1.375rem;
-  --text-body: 0.8125rem;
+  --text-body: 0.875rem;
   --text-body--line-height: 1.375rem;
   --text-small: 0.75rem;
   --text-small--line-height: 1rem;
@@ -288,6 +290,8 @@
   h2 { @apply text-h2 font-semibold; }
   h3 { @apply text-h3 font-semibold; }
   h4 { @apply text-h4 font-semibold; }
+  h1, h2, h3, h4, [data-slot="dialog-title"] { text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
   code, kbd, samp, pre { @apply font-mono; }
   ::selection { @apply bg-accent text-accent-foreground; }
   /* A busca na conversa (Ctrl+F): as ocorrências e a atual, sem mexer no DOM. */

@@ -118,7 +118,7 @@ export function ProjectMemoryDialog({ projectId, children }: { projectId: string
       <DialogContent className="grid max-h-[85vh] grid-rows-[auto_1fr] sm:max-w-[640px]">
         <DialogHeader>
           <Eyebrow>{t("memory.eyebrow")}</Eyebrow>
-          <DialogTitle className="text-xl">{t("memory.title")}</DialogTitle>
+          <DialogTitle className="text-h2">{t("memory.title")}</DialogTitle>
           <DialogDescription>{t("memory.description")}</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="notes" className="min-h-0">

@@ -173,7 +173,7 @@ export function Sidebar() {
           >
             <UserAvatar name={name} src={photo ?? profile?.avatarUrl} className="size-7 text-xs" />
             <span className="grid min-w-0">
-              <span className="truncate text-[13px] font-medium text-sidebar-foreground">{name}</span>
+              <span className="truncate text-body font-medium text-sidebar-foreground">{name}</span>
               {email && name !== email && <span className="truncate text-caption text-sidebar-muted">{email}</span>}
             </span>
           </button>

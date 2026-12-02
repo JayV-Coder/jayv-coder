@@ -16,7 +16,7 @@ export function DatabaseCard({ status }: { status: SystemStatus }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="min-w-0">
           <Eyebrow>{t("db.title")}</Eyebrow>
-          <strong title={status.database_path} className="text-xl">{status.database_name}</strong>
+          <strong title={status.database_path} className="text-h2 font-semibold">{status.database_name}</strong>
         </div>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">{t("db.total", { count: total, rows: number.format(total) })}</span>
       </div>

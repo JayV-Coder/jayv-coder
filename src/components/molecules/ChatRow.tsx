@@ -20,7 +20,7 @@ export function ChatRow({ chat, open, onOpen, onDelete, detail }: { chat: Chat; 
         title={open ? `${chatTitle(chat)} · ${t("chat.openNow")}` : chatTitle(chat)}
         onClick={onOpen}
         className={cn(
-          "relative flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pe-1.5 ps-3 text-start text-[13px] text-sidebar-muted transition-colors outline-none hover:bg-sidebar-accent/70 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "relative flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pe-1.5 ps-3 text-start text-body text-sidebar-muted transition-colors outline-none hover:bg-sidebar-accent/70 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring",
           open && "bg-sidebar-accent font-medium text-sidebar-foreground before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground",
         )}
       >

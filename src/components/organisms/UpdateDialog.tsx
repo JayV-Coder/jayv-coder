@@ -37,7 +37,7 @@ export function UpdateDialog() {
       <DialogContent showCloseButton={!busy} className="sm:max-w-[520px]"
         onEscapeKeyDown={(event) => busy && event.preventDefault()} onPointerDownOutside={(event) => busy && event.preventDefault()}>
         <DialogHeader>
-          <DialogTitle className="text-xl">{title}</DialogTitle>
+          <DialogTitle className="text-h2">{title}</DialogTitle>
           <DialogDescription>
             {next && current ? t(phase === "available" ? "update.available.fromTo" : "update.fromTo", { current, next }) : t("update.description")}
           </DialogDescription>

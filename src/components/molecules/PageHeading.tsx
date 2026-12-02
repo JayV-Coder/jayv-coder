@@ -23,7 +23,7 @@ export function PageHeading({ eyebrow, back, title, description, children }: {
           </button>
         )}
         <div className="flex items-center gap-2">
-          <h2 className="flex min-w-0 gap-[1ch] text-h2 font-semibold"><span aria-hidden="true" className="text-go">❯</span><span className="break-words">{title}</span></h2>
+          <h2 className="flex min-w-0 gap-[1ch] text-h1 font-semibold"><span aria-hidden="true" className="text-go">❯</span><span className="break-words">{title}</span></h2>
         </div>
         {description && <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">{description}</p>}
       </div>

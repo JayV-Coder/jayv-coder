@@ -90,7 +90,7 @@ export function FolderCompareDialog({ org, folder, report, onChanged, onClose }:
       <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-[600px]">
         <DialogHeader>
           <Eyebrow>{t("repos.folder.scan")}</Eyebrow>
-          <DialogTitle className="text-xl">{t("repos.compare.title")}</DialogTitle>
+          <DialogTitle className="text-h2">{t("repos.compare.title")}</DialogTitle>
           <DialogDescription>
             {t("repos.compare.description", { org, path: folder, found: comparison?.found.length ?? 0, total })}
           </DialogDescription>
