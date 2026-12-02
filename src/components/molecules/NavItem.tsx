@@ -12,7 +12,7 @@ export function NavItem({ active, mark, shortcut, className, children, ...props 
       aria-current={active ? "page" : undefined}
       aria-keyshortcuts={shortcut ? shortcutLabel(shortcut).join("+").replace("⌘", "Meta").replace("Ctrl", "Control") : undefined}
       className={cn(
-        "relative flex h-8 w-full items-center gap-2.5 rounded-xs px-2.5 text-start text-[13px] text-sidebar-muted transition-colors outline-none hover:bg-sidebar-accent/70 hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-ring",
+        "relative flex h-8 w-full items-center gap-2.5 rounded-xs px-2.5 text-start text-body text-sidebar-muted transition-colors outline-none hover:bg-sidebar-accent/70 hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-ring",
         active && "bg-sidebar-accent text-sidebar-foreground shadow-[inset_2px_0_0_var(--accent)]",
         className,
       )}

@@ -132,7 +132,7 @@ export function OrganizationChatButton({ organization, repositories, size, varia
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
             <Eyebrow>{organization.name}</Eyebrow>
-            <DialogTitle className="text-xl">{t("orgChat.pick.title")}</DialogTitle>
+            <DialogTitle className="text-h2">{t("orgChat.pick.title")}</DialogTitle>
             <DialogDescription>{t("orgChat.pick.description", { org: organization.name })}</DialogDescription>
           </DialogHeader>
           <ul className="grid max-h-[50vh] gap-1.5 overflow-y-auto">
@@ -159,7 +159,7 @@ export function OrganizationChatButton({ organization, repositories, size, varia
         <DialogContent className="sm:max-w-[560px]">
           <DialogHeader>
             <Eyebrow>{organization.name}</Eyebrow>
-            <DialogTitle className="text-xl">{t("orgChat.title")}</DialogTitle>
+            <DialogTitle className="text-h2">{t("orgChat.title")}</DialogTitle>
             <DialogDescription>{t("orgChat.description", { org: organization.name })}</DialogDescription>
           </DialogHeader>
           {folder && reach && (

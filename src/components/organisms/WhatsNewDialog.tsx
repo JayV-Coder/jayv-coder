@@ -75,7 +75,7 @@ export function WhatsNewDialog() {
     <Dialog open={open && !waiting} onOpenChange={(wanted) => { if (!wanted) closeChanges(); }}>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle className="text-xl">{t("whatsNew.title", { version: upcoming ?? current })}</DialogTitle>
+          <DialogTitle className="text-h2">{t("whatsNew.title", { version: upcoming ?? current })}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 

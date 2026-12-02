@@ -31,7 +31,7 @@ export function AccountActivity({ report, projects, chats }: { report: UsageRepo
           {numbers.map(([label, value]) => (
             <div key={label} className="rounded-lg border border-border/60 px-3.5 py-3 last:col-span-2">
               <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-gate-mono text-lg font-semibold tabular-nums">{value}</dd>
+              <dd className="font-gate-mono text-h2 font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>

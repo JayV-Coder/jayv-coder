@@ -63,7 +63,7 @@ export function NewProjectDialog({ children }: { children: ReactNode }) {
         <form onSubmit={submit} className="grid gap-5">
           <DialogHeader>
             <Eyebrow>{t("projects.new")}</Eyebrow>
-            <DialogTitle className="text-xl">{t("project.new.title")}</DialogTitle>
+            <DialogTitle className="text-h2">{t("project.new.title")}</DialogTitle>
             <DialogDescription>{t("projects.description")}</DialogDescription>
           </DialogHeader>
           <FormField label={t("project.name")} htmlFor="project-name">
