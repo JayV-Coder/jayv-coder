@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>ai.jayv.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>JayV</name>
+  <summary>Local AI agent orchestrator</summary>
+  <description><p>JayV orchestrates Claude Code, Codex, Copilot and Cursor in local projects.</p></description>
+  <launchable type="desktop-id">ai.jayv.desktop.desktop</launchable>
+</component>

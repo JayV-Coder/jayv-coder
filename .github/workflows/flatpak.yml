@@ -1,0 +1,70 @@
+# Gera o `JayV_<versão>_x86_64.flatpak`. No release é chamado pelo
+# `release.yml`, que passa o release onde anexar; numa PR que mexe no
+# empacotamento, e à mão, só guarda o arquivo como artefato do workflow.
+name: Flatpak
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        default: ""
+    secrets:
+      RELEASES_TOKEN:
+        required: false
+  workflow_dispatch:
+  pull_request:
+    paths: ["flatpak/**", ".github/workflows/flatpak.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  flatpak:
+    name: Flatpak x64
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev flatpak flatpak-builder
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: flatpak
+
+      - name: Compilar o aplicativo
+        run: |
+          npm ci
+          npm run tauri build -- --no-bundle
+          cp src-tauri/target/release/jayv flatpak/jayv
+
+      - name: Empacotar
+        run: |
+          git clone --depth 1 https://github.com/flathub/shared-modules.git flatpak/shared-modules
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+          flatpak-builder --user --install-deps-from=flathub --force-clean --repo=flatpak/repo flatpak/build flatpak/ai.jayv.desktop.yml
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/repo "JayV_${version}_x86_64.flatpak" ai.jayv.desktop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: "*.flatpak"
+
+      - name: Anexar ao release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" *.flatpak --clobber --repo JayV-Coder/jayv-coder-releases

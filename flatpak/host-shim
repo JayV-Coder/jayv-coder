@@ -1,0 +1,20 @@
+#!/usr/bin/bash
+# Roda no host o programa com o nome deste atalho, na mesma pasta, com as
+# mesmas entrada e saídas. `--watch-bus` derruba o do host quando este morre.
+name=${0##*/}
+declare -A base=()
+while IFS= read -r -d '' entry; do base["${entry%%=*}"]=${entry#*=}; done < "$JAYV_BASE_ENV"
+
+# Só o que o app definiu para este processo. Vai por um descritor, e não pela
+# linha de comando, para chaves não aparecerem na lista de processos.
+changed() {
+    local entry key
+    while IFS= read -r -d '' entry; do
+        key=${entry%%=*}
+        case "$key" in PATH|PWD|OLDPWD|SHLVL|_|TMPDIR|XDG_*|JAYV_HOST_PATH|JAYV_BASE_ENV|BASH_FUNC_*) continue ;; esac
+        [[ -v base[$key] && ${base[$key]} == "${entry#*=}" ]] || printf '%s\0' "$entry"
+    done < <(/usr/bin/env -0)
+    printf 'PATH=%s\0TMPDIR=%s\0' "$JAYV_HOST_PATH" "$TMPDIR"
+}
+
+exec /usr/bin/flatpak-spawn --host --watch-bus --directory="$PWD" --env-fd=3 /usr/bin/env "$name" "$@" 3< <(changed)

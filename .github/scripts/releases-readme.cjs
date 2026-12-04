@@ -13,6 +13,7 @@ const KINDS = [
   { system: "Windows", label: "MSI (.msi)", test: (name) => /\.msi$/i.test(name) },
   { system: "macOS", label: "Apple Silicon (.dmg)", test: (name) => /_aarch64\.dmg$/i.test(name) },
   { system: "macOS", label: "Intel (.dmg)", test: (name) => /_x64\.dmg$/i.test(name) },
+  { system: "Linux", label: "Flatpak", test: (name) => /\.flatpak$/i.test(name) },
   { system: "Linux", label: "AppImage", test: (name) => /\.AppImage$/i.test(name) },
   { system: "Linux", label: "Debian/Ubuntu (.deb)", test: (name) => /\.deb$/i.test(name) },
   { system: "Linux", label: "Fedora/RHEL (.rpm)", test: (name) => /\.rpm$/i.test(name) },
