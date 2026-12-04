@@ -13,7 +13,7 @@ export function FormField({ label, htmlFor, wide, hint, error, className, childr
       {children}
       {error
         ? <p role="alert" className="text-xs leading-snug text-destructive">{error}</p>
-        : hint && <p className="text-xs leading-snug text-muted-foreground/80">{hint}</p>}
+        : hint && <p className="text-xs leading-snug text-muted-foreground">{hint}</p>}
     </div>
   );
 }

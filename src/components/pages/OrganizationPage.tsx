@@ -60,7 +60,7 @@ export function OrganizationPage() {
       </PageHeading>
       <Tabs value={current} onValueChange={(value) => setOrganizationTab(value as OrganizationTab)} orientation="vertical" className="gap-6">
         {/* Na vertical, como no site e em Configurações. */}
-        {!embedded && <TabsList className="sticky top-0 h-auto w-52 shrink-0 gap-0.5 py-1 pr-1">
+        {!embedded && <TabsList className="sticky top-0 h-auto w-40 shrink-0 min-[1100px]:w-52 gap-0.5 py-1 pr-1">
           {tab("stats", ChartColumnIcon, "org.tab.stats")}
           {tab("gate", DoorOpenIcon, "org.tab.gate")}
           {tab("members", UsersIcon, "org.tab.members")}

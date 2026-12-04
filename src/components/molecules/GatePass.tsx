@@ -15,7 +15,8 @@ export function GatePass({ pass }: { pass: GatePassInfo | null }) {
     <span data-aspect={pass.aspect} className="flex min-w-0 items-center gap-2 text-xs">
       <AspectDot aspect={pass.aspect} />
       <b className="flex-none font-semibold text-foreground">{label}</b>
-      <code className="truncate font-mono text-caption text-muted-foreground">{shorten(pass.detail, 64)}</code>
+      {/* Na entrada o detalhe é o próprio pedido, que o cartão já mostra. */}
+      {pass.rawKind !== null && <code className="truncate font-mono text-caption text-muted-foreground">{shorten(pass.detail, 64)}</code>}
     </span>
   );
 }

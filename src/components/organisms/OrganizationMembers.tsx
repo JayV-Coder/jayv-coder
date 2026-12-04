@@ -31,7 +31,7 @@ export function OrganizationMembers({ detail, role }: { detail: OrganizationDeta
             return (
               <li key={member.userId} className="flex flex-wrap items-center gap-3 rounded-md border border-border/60 px-3 py-2.5">
                 <UserAvatar name={member.displayName} src={member.avatarUrl} className="size-8 text-sm" />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-40 flex-1">
                   <p className="truncate text-sm font-medium">{member.displayName}{self && <span className="ms-2 text-xs text-muted-foreground">{t("org.members.you")}</span>}</p>
                   <p className="truncate font-mono text-xs text-muted-foreground">@{member.username}</p>
                 </div>
@@ -58,7 +58,7 @@ export function OrganizationMembers({ detail, role }: { detail: OrganizationDeta
           <ul className="grid gap-2">
             {detail.invites.map((invite) => (
               <li key={invite.id} className="flex flex-wrap items-center gap-3 rounded-md border border-dashed border-border/70 px-3 py-2.5">
-                <span className="min-w-0 flex-1 truncate text-sm">{invite.username ? `@${invite.username}` : invite.email}</span>
+                <span className="min-w-48 flex-1 truncate text-sm">{invite.username ? `@${invite.username}` : invite.email}</span>
                 <Badge variant="outline">{roleName(invite.role)}</Badge>
                 <span className="text-xs text-muted-foreground">{t("org.invite.expires", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(invite.expiresAt)) })}</span>
               </li>

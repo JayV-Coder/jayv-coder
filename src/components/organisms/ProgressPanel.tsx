@@ -4,7 +4,8 @@ import type { Chat } from "@/modules/core";
 import { beatLines, liveOf, pendingWord, useConversation } from "@/modules/conversation";
 import { openTurns } from "@/modules/workspace";
 import { useT } from "@/modules/i18n";
-import { PulseDot } from "@/components/atoms";
+import { LogoIcon, PulseDot } from "@/components/atoms";
+import { CONVERSATION_MIN } from "@/modules/layout";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,7 @@ const END_SLACK = 24;
 
 /** Mantém a largura entre o mínimo do painel e o que ainda deixa lugar para a conversa. */
 function clampWidth(width: number): number {
-  const room = typeof window === "undefined" ? MAX_WIDTH : Math.max(MIN_WIDTH, window.innerWidth - 480);
+  const room = typeof window === "undefined" ? MAX_WIDTH : Math.max(MIN_WIDTH, window.innerWidth - CONVERSATION_MIN);
   return Math.round(Math.min(Math.max(width, MIN_WIDTH), Math.min(MAX_WIDTH, room)));
 }
 
@@ -51,13 +52,26 @@ function rememberedWidth(): number {
  * chat fica só com a resposta. Recolhido, vira uma faixa fina que ainda mostra
  * se há pedido em andamento. Os repositórios da pasta moram no painel de
  * código, à direita. */
-export function ProgressPanel({ chat }: { chat: Chat | null }) {
+export function ProgressPanel({ chat, pageWidth, fitted, onLayout }: {
+  chat: Chat | null;
+  pageWidth: number;
+  /** A largura que cabe ao lado da conversa; nulo é recolhido. */
+  fitted: number | null;
+  onLayout: (layout: { width: number; open: boolean }) => void;
+}) {
   const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
   // Acompanha o fim da lista enquanto a pessoa não rolar para cima.
   const [following, setFollowing] = useState(true);
   const [open, setOpen] = useState(remembered);
   const [width, setWidth] = useState(rememberedWidth);
+  // Sem lugar ao lado, expandir mostra o painel por cima da conversa.
+  const [peek, setPeek] = useState(false);
+  useEffect(() => { onLayout({ width, open }); }, [width, open, onLayout]);
+  useEffect(() => { if (fitted !== null) setPeek(false); }, [fitted]);
+  const cramped = open && fitted === null;
+  const shown = fitted !== null || peek;
+  const shownWidth = fitted ?? Math.min(width, pageWidth - 48);
   const dragging = useRef<{ x: number; width: number } | null>(null);
   const turn = openTurns(chat)[0];
   const queued = openTurns(chat).length - 1;
@@ -75,7 +89,7 @@ export function ProgressPanel({ chat }: { chat: Chat | null }) {
   useEffect(() => {
     const element = scroller.current;
     if (element && following) element.scrollTop = element.scrollHeight;
-  }, [done.length, current, text, turn?.id, open, following]);
+  }, [done.length, current, text, turn?.id, shown, following]);
 
   // Pedido novo volta a acompanhar.
   useEffect(() => { setFollowing(true); }, [turn?.id]);
@@ -87,6 +101,8 @@ export function ProgressPanel({ chat }: { chat: Chat | null }) {
   };
 
   const toggle = () => {
+    if (cramped) return setPeek((value) => !value);
+    if (!open && pageWidth - CONVERSATION_MIN < MIN_WIDTH) setPeek(true);
     setOpen((value) => {
       try { localStorage.setItem(OPEN_KEY, value ? "0" : "1"); } catch { /* fica só nesta sessão */ }
       return !value;
@@ -126,7 +142,7 @@ export function ProgressPanel({ chat }: { chat: Chat | null }) {
     save(next);
   };
 
-  if (!open) {
+  if (!shown) {
     return (
       <aside aria-label={t("progress.title")} className="flex min-h-0 w-10 flex-none flex-col items-center gap-3 border-e border-border bg-card py-2 font-mono">
         <Button size="icon-xs" variant="ghost" aria-expanded={false} aria-label={t("progress.expand")} title={t("progress.expand")} onClick={toggle}>
@@ -138,7 +154,7 @@ export function ProgressPanel({ chat }: { chat: Chat | null }) {
   }
 
   return (
-    <aside aria-label={t("progress.title")} style={{ width }} className="relative flex min-h-0 flex-none flex-col border-e border-border bg-card font-mono text-small">
+    <aside aria-label={t("progress.title")} style={{ width: shownWidth }} className={cn("flex min-h-0 flex-none flex-col border-e border-border bg-card font-mono text-small", fitted === null ? "absolute inset-y-0 start-0 z-20 shadow-lg" : "relative")}>
       <header className="flex flex-none items-center gap-2 border-b border-border px-3 py-1.5">
         <span aria-hidden="true" className="text-primary">❯</span>
         <span className="text-foreground">{t("progress.title")}</span>
@@ -148,14 +164,14 @@ export function ProgressPanel({ chat }: { chat: Chat | null }) {
         </Button>
       </header>
       <div className="relative flex min-h-0 flex-1 flex-col">
-      <div ref={scroller} onScroll={watchScroll} className="min-h-0 flex-1 overflow-y-auto" role="status" aria-live="polite">
+      <div ref={scroller} onScroll={watchScroll} className="min-h-0 flex-1 overflow-y-auto">
         {!turn ? (
           <p className="px-3 py-3 text-muted-foreground">{t("progress.idle")}</p>
         ) : (
           <div className="animate-pending-in px-3 py-2.5 motion-reduce:animate-none">
             <div className="flex items-baseline gap-2">
               <PulseDot />
-              <strong className="text-xs font-semibold text-foreground"><span aria-hidden="true" className="me-1.5">🤖</span>JayV</strong>
+              <strong className="text-xs font-semibold text-foreground"><LogoIcon className="me-1.5 inline size-3.5 align-[-2px]" />JayV</strong>
               <span className="ms-auto text-caption text-muted-foreground">{queued > 0 ? t("pending.queued", { count: queued }) : t("pending.running")}</span>
             </div>
             <ol className="mt-2.5 grid gap-1.5">
@@ -163,7 +179,7 @@ export function ProgressPanel({ chat }: { chat: Chat | null }) {
                 <li
                   key={line.seq}
                   data-kind={line.kind}
-                  className="flex gap-2 rounded-xs border border-border bg-background px-2 py-1.5 text-xs leading-[1.45] text-muted-foreground data-[kind=failed]:border-destructive/50 data-[kind=failed]:text-destructive"
+                  className="flex gap-2 px-2 py-0.5 text-xs leading-[1.45] text-muted-foreground data-[kind=failed]:text-destructive"
                 >
                   <span aria-hidden="true" className={cn("flex-none", line.kind === "failed" ? "text-destructive" : "text-go")}>{line.kind === "failed" ? "✕" : "✓"}</span>
                   <span className="min-w-0 break-words">{line.line}</span>
@@ -171,7 +187,7 @@ export function ProgressPanel({ chat }: { chat: Chat | null }) {
               ))}
               <li className="flex gap-2 rounded-xs border border-primary/50 bg-background px-2 py-1.5 text-xs leading-[1.45]">
                 <span aria-hidden="true" className="flex-none text-primary">❯</span>
-                <span className="shimmer-text min-w-0 break-words">{current}</span>
+                <span role="status" aria-live="polite" className="shimmer-text min-w-0 break-words">{current}</span>
               </li>
             </ol>
           </div>

@@ -23,7 +23,7 @@ const checked: TurnEvidence = {
 describe("evidenceGroups", () => {
   it("puts the gates under what JayV observed, with each held item and its rule", () => {
     const { observed } = evidenceGroups(checked, t);
-    expect(observed[0]).toContain("78 out of 100");
+    expect(observed[0]).toContain("78/100");
     expect(observed[0]).toContain("feature");
     expect(observed).toContain("Exit gate: 2 commands in the answer were checked against the house rules.");
     expect(observed).toContain("Exit gate: 1 file in the answer was checked against the house rules.");

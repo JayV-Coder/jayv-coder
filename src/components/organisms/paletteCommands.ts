@@ -3,6 +3,7 @@ import { isApiAgent, isCustomMod, isGateway, WORK_MODES } from "@/modules/core";
 import { signOut } from "@/modules/auth";
 import { showChanges } from "@/modules/changelog";
 import { featureActions, fuzzyMatch, requestIntent, type Shortcut } from "@/modules/commands";
+import { NARROW_WINDOW } from "@/modules/layout";
 import { cancelLimitWait, cancelTurn, openChatFind, sendPrompt } from "@/modules/conversation";
 import { notify, reportError } from "@/modules/feedback";
 import { setLocale, useI18n, type Key, type LocaleOption } from "@/modules/i18n";
@@ -147,6 +148,8 @@ export function paletteCommands(ctx: PaletteContext): Command[] {
   }
 
   const go = "palette.group.navigate" as const;
+  // Só em janela estreita a lateral está recolhida e há o que abrir.
+  if (globalThis.matchMedia?.(NARROW_WINDOW).matches) all.push({ id: "open-menu", group: go, label: t("nav.openMenu"), run: () => requestIntent("openMenu") });
   all.push({ id: "projects", group: go, label: t("nav.projects"), shortcut: "projects", run: leaveProject });
   // Cada ambiente, menos o que está aberto.
   if (can("organizations")) {
