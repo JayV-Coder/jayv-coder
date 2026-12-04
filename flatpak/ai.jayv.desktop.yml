@@ -2,7 +2,7 @@
 # workflow copia para cá); o código não é compilado dentro do sandbox.
 id: ai.jayv.desktop
 runtime: org.gnome.Platform
-runtime-version: "48"
+runtime-version: "50"
 sdk: org.gnome.Sdk
 command: jayv-launch
 # Sem isto o CMake instala em /app/lib64, onde o pkg-config e o carregador não procuram.
