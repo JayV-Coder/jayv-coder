@@ -12,7 +12,10 @@ export function ScreenFailure({ error, onRetry }: { error: Error; onRetry: () =>
       <div role="alert" className="mx-auto mt-16 grid max-w-md justify-items-center gap-3 text-center">
         <span className="grid size-10 place-items-center rounded-full bg-muted text-muted-foreground"><TriangleAlertIcon aria-hidden="true" className="size-5" /></span>
         <h2 className="text-h3 font-semibold">{t("error.screen.title")}</h2>
-        <p className="font-mono text-xs break-all text-muted-foreground">{error.message}</p>
+        <details className="max-w-full text-xs text-muted-foreground">
+          <summary className="cursor-pointer">{t("error.screen.details")}</summary>
+          <p className="mt-2 font-mono break-all">{error.message}</p>
+        </details>
         <Button onClick={onRetry}>{t("error.screen.retry")}</Button>
       </div>
     </div>

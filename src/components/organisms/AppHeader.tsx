@@ -28,7 +28,7 @@ export function AppHeader() {
     <header className="flex h-11 flex-none items-center justify-between gap-4 border-b border-border bg-background px-5">
       {/* A trilha se lê como um caminho: `projeto / chat`. */}
       <nav aria-label={t("header.breadcrumb")} className="flex min-w-0 items-center gap-2 text-body">
-        <span className="shrink-0 text-muted-foreground">{eyebrow}</span>
+        <span className="min-w-0 shrink-[3] truncate text-muted-foreground">{eyebrow}</span>
         <span aria-hidden="true" className="shrink-0 text-faint">/</span>
         <h1 aria-current="page" className="truncate text-body font-medium">{title}</h1>
       </nav>

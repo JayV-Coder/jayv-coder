@@ -96,7 +96,7 @@ export function Composer({ chat }: { chat: Chat | null }) {
   };
 
   return (
-    <form onSubmit={submit} className="overflow-hidden rounded-md border border-border bg-card font-mono transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/25">
+    <form onSubmit={submit} className="@container overflow-hidden rounded-md border border-border bg-card font-mono transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/25">
       {chat && question && <AskingPanel chat={chat} question={question} />}
       <div className="flex items-start">
       <span aria-hidden="true" className={cn("ps-3.5 pt-3 font-semibold text-go", locked && "text-faint")}>❯</span>
@@ -108,33 +108,9 @@ export function Composer({ chat }: { chat: Chat | null }) {
         onChange={(event) => chat && setDraft(chat.id, event.target.value)}
         onKeyDown={onKeyDown}
         placeholder={t(!question ? "composer.placeholder.open" : writing ? "composer.placeholder.writing" : "composer.placeholder.locked")}
-        className="block max-h-[220px] min-h-11 w-full resize-none bg-transparent ps-2.5 pe-4 pt-3 pb-1 text-sm leading-relaxed caret-accent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
+        className="block max-h-[220px] min-h-11 min-w-0 flex-1 resize-none bg-transparent ps-2.5 pe-4 pt-3 pb-1 text-sm leading-relaxed caret-accent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
       />
-      </div>
-      <div className="flex items-center gap-3 border-t border-dashed border-border py-1.5 pe-1.5 ps-3.5">
-        {/* Os atalhos à vista, como no prompt do Warp. */}
-        {locked
-          ? <small className="me-auto text-caption text-muted-foreground">{t("composer.hint.locked")}</small>
-          : (
-            <small className="me-auto flex flex-wrap items-center gap-x-3.5 gap-y-1 text-caption text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><Kbd>↵</Kbd>{t(writing ? "composer.key.answer" : "composer.key.send")}</span>
-              <span className="inline-flex items-center gap-1.5"><Kbd>⇧</Kbd><Kbd>↵</Kbd>{t("composer.key.newline")}</span>
-              <span className="inline-flex items-center gap-1.5"><Kbd>{MOD}</Kbd><Kbd>K</Kbd>{t("palette.title")}</span>
-            </small>
-          )}
-        {chat && !question && <GrantsPicker chat={chat} />}
-        {chat && (
-          <span data-tour="composer-mode" className="inline-flex">
-          <SegmentedControl<WorkMode>
-            label={`${t("mode.label")} (${shortcutText("workMode")})`}
-            value={chat.workMode ?? "auto"}
-            options={WORK_MODES.map((mode) => ({ value: mode, label: t(`mode.${mode}`), hint: t(`mode.${mode}.hint`) }))}
-            onChange={(mode) => void setWorkMode(chat.id, mode)}
-            className="[&_button]:h-6 [&_button]:px-2"
-          />
-          </span>
-        )}
-        <span data-tour="composer-send" className="inline-flex">
+        <span data-tour="composer-send" className="m-1.5 inline-flex flex-none self-end">
         {flying && chat ? (
           <Button
             type="button"
@@ -159,6 +135,30 @@ export function Composer({ chat }: { chat: Chat | null }) {
           </Button>
         )}
         </span>
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 border-t border-dashed border-border py-1.5 pe-1.5 ps-3.5">
+        {/* Os atalhos à vista, como no prompt do Warp. */}
+        {locked
+          ? <small className="me-auto text-caption text-muted-foreground">{t("composer.hint.locked")}</small>
+          : (
+            <small className="me-auto flex flex-wrap @max-[36rem]:hidden items-center gap-x-3.5 gap-y-1 text-caption text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5"><Kbd>↵</Kbd>{t(writing ? "composer.key.answer" : "composer.key.send")}</span>
+              <span className="inline-flex items-center gap-1.5"><Kbd>⇧</Kbd><Kbd>↵</Kbd>{t("composer.key.newline")}</span>
+              <span className="inline-flex items-center gap-1.5"><Kbd>{MOD}</Kbd><Kbd>K</Kbd>{t("palette.title")}</span>
+            </small>
+          )}
+        {chat && !question && <GrantsPicker chat={chat} />}
+        {chat && (
+          <span data-tour="composer-mode" className="inline-flex">
+          <SegmentedControl<WorkMode>
+            label={`${t("mode.label")} (${shortcutText("workMode")})`}
+            value={chat.workMode ?? "auto"}
+            options={WORK_MODES.map((mode) => ({ value: mode, label: t(`mode.${mode}`), hint: t(`mode.${mode}.hint`) }))}
+            onChange={(mode) => void setWorkMode(chat.id, mode)}
+            className="[&_button]:h-6 [&_button]:px-2"
+          />
+          </span>
+        )}
       </div>
     </form>
   );

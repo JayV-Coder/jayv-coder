@@ -80,6 +80,7 @@ export const supabase = {
     },
   },
   from: query,
+  schema: () => ({ from: query, rpc: async (name: string) => ({ data: RPCS[name] ?? null, error: null }) }),
   rpc: async (name: string) => ({ data: RPCS[name] ?? null, error: null }),
   channel,
   removeChannel: async () => "ok",

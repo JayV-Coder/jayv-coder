@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ShieldCheckIcon, XIcon } from "lucide-react";
+import { ShieldAlertIcon, ShieldCheckIcon, XIcon } from "lucide-react";
 import { commands, type Chat, type Grants } from "@/modules/core";
 import { useIntentHandler } from "@/modules/commands";
 import { grantsOf, hasGrants, loadGrants, setGrants, useConversation } from "@/modules/conversation";
@@ -68,9 +68,9 @@ export function GrantsPicker({ chat }: { chat: Chat }) {
           size="sm"
           title={t("grants.title")}
           data-tour="composer-grants"
-          className={cn("h-6 gap-1.5 px-2 text-caption", hasGrants(grants) && "border-accent text-accent")}
+          className={cn("h-6 gap-1.5 px-2 text-caption", hasGrants(grants) && "border-foreground/40 bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground dark:bg-accent dark:hover:bg-accent")}
         >
-          <ShieldCheckIcon aria-hidden="true" className="size-3.5" />
+          {hasGrants(grants) ? <ShieldAlertIcon aria-hidden="true" className="size-3.5" /> : <ShieldCheckIcon aria-hidden="true" className="size-3.5" />}
           {active > 0 ? t("grants.active", { count: active }) : t("grants.label")}
         </Button>
       </PopoverTrigger>
@@ -91,7 +91,7 @@ export function GrantsPicker({ chat }: { chat: Chat }) {
               checked={(grants[kind] || keptOn !== undefined) && orgs.length === 0}
               disabled={orgs.length > 0 || keptOn !== undefined}
               onChange={(on) => toggle(kind, on)}
-              className="px-3 py-2"
+              className="py-2"
             />
           );
         })}
@@ -154,7 +154,7 @@ function CommandGroup({ tool, subcommands, selected, blocked, kinds, kept, onTog
   if (subcommands.length === 0) return row(tool);
   return (
     <details className="rounded-md border border-border/60 px-2 py-1">
-      <summary className="cursor-pointer select-none font-mono text-xs">{tool}{count > 0 && <span className="ms-1.5 text-accent">({count})</span>}</summary>
+      <summary className="cursor-pointer select-none font-mono text-xs">{tool}{count > 0 && <span className="ms-1.5 rounded-xs bg-accent px-1 text-accent-foreground">{count}</span>}</summary>
       <div className="mt-1 grid gap-0.5">{rows.map(row)}</div>
     </details>
   );

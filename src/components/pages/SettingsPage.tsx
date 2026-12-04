@@ -82,7 +82,7 @@ export function SettingsPage() {
       <Tabs orientation="vertical" value={tab} onValueChange={(value) => setSettingsTab(value as SettingsTab)} className="gap-6">
         {/* As abas ficam numa coluna à esquerda, ao lado do conteúdo; a coluna
             acompanha a rolagem da página. */}
-        <TabsList data-tour="settings-tabs" className="sticky top-0 h-auto w-52 shrink-0 gap-0.5 py-1 pr-1">
+        <TabsList data-tour="settings-tabs" className="sticky top-0 h-auto w-40 shrink-0 min-[1100px]:w-52 gap-0.5 py-1 pr-1">
           <TabsTrigger value="app" className="flex-none gap-2.5 px-3 py-2">
             <GridIcon className="size-5" />
             <span>{t("settings.tab.app")}</span>
@@ -114,6 +114,7 @@ export function SettingsPage() {
                 <AgentIcon agent={id} className="size-5 shrink-0" />
                 <span className="truncate">{agentLabel(id, agents)}</span>
                 <span
+                  role="img"
                   title={t(`settings.health.${state}`)}
                   aria-label={t(`settings.health.${state}`)}
                   className={cn("ml-auto size-2 rounded-full", state === "ok" ? "bg-success" : state === "problem" ? "bg-destructive" : "bg-muted-foreground/40")}
@@ -136,6 +137,15 @@ export function SettingsPage() {
           );
         })}
       </Tabs>
+
+      {/* Numa aba longa os botões do alto saem da tela: o Salvar acompanha. */}
+      {dirty && (
+        <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background py-2">
+          <span className="me-auto text-caption text-muted-foreground">{t("settings.unsaved")}</span>
+          <Button variant="ghost" disabled={saving} onClick={discardChanges}>{t("settings.discard")}</Button>
+          <Button disabled={saving || blocked} onClick={() => void saveSettings()}>{t("settings.save")}</Button>
+        </div>
+      )}
     </ScrollPage>
   );
 }

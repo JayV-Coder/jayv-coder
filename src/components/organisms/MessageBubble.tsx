@@ -3,7 +3,7 @@ import { CheckIcon, CopyIcon, ListChecksIcon, RotateCcwIcon, Undo2Icon, XIcon } 
 import type { TurnView } from "@/modules/core";
 import { answerLines, limitTime, messageLight, routeHint, routeLabel, shownText, type MessageLight } from "@/modules/conversation";
 import { agentLabel } from "@/modules/settings";
-import { ChevronIcon, RenderGuard } from "@/components/atoms";
+import { LogoIcon, ChevronIcon, RenderGuard } from "@/components/atoms";
 import { formatClock, useT } from "@/modules/i18n";
 import { Markdown } from "@/components/molecules";
 import { Button } from "@/components/ui/button";
@@ -180,7 +180,7 @@ export function MessageBubble({ role, content, turn, at, meta, pending, onRetry,
     <article aria-label="JayV" className={cn("group/message min-w-0 overflow-hidden rounded-md border border-border bg-card", animate)}>
       <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-secondary/50 px-3.5 py-1 text-caption text-dim">
         <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-          <span aria-hidden="true" className="text-[0.8125rem] leading-none">🤖</span>
+          <LogoIcon className="size-4" />
           jayv
         </span>
         {route && (
@@ -244,7 +244,7 @@ export function MessageBubble({ role, content, turn, at, meta, pending, onRetry,
         {!user && !pending && turn && (turn.validation?.length ?? 0) > 0 && <ValidationBlock events={turn.validation ?? []} turnId={turn.id} canRollback={canRollback === true} />}
         {checkable && checked && <EvidencePanel turnId={turn.id} />}
         {!pending && (meta || answer || checkable) && (
-          <div className="flex min-h-6 items-center gap-2 text-caption text-muted-foreground">
+          <div className="flex min-h-6 flex-wrap items-center gap-2 text-caption text-muted-foreground">
             {checkable && (
               <Button
                 variant="ghost"
@@ -263,14 +263,14 @@ export function MessageBubble({ role, content, turn, at, meta, pending, onRetry,
                 size="xs"
                 onClick={() => void copy()}
                 title={t(copied ? "chat.copied" : "chat.copy")}
-                className="h-5 text-caption font-normal text-muted-foreground opacity-0 transition-opacity group-hover/message:opacity-100 focus-visible:opacity-100 data-[copied=true]:opacity-100"
+                className="h-5 text-caption font-normal text-muted-foreground"
                 data-copied={copied}
               >
                 {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
                 {t(copied ? "chat.copied" : "chat.copy")}
               </Button>
             )}
-            {meta && <small className="ms-auto text-end tabular-nums">{meta}</small>}
+            {meta && <small className="ms-auto text-end text-caption tabular-nums">{meta}</small>}
           </div>
         )}
         {pending && meta && <small className="block text-end text-caption text-muted-foreground">{meta}</small>}

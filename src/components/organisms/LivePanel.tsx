@@ -23,7 +23,7 @@ const KIND: Record<LiveChange["kind"], Key> = { created: "live.kind.created", mo
  * abre lá). Repositórios: o `git status` de cada repositório da pasta do chat
  * (`RepositoriesView`). Sem o recurso dos arquivos no plano, só a aba dos
  * repositórios. */
-export function LivePanel({ chat, project, files: filesAllowed }: { chat: Chat; project: Project; files: boolean }) {
+export function LivePanel({ chat, project, files: filesAllowed, width, overlay }: { chat: Chat; project: Project; files: boolean; width: number; overlay: boolean }) {
   const t = useT();
   const chosen = useLive((state) => state.tab);
   const tab: LiveTab = filesAllowed ? chosen : "repos";
@@ -32,7 +32,7 @@ export function LivePanel({ chat, project, files: filesAllowed }: { chat: Chat; 
   const follow = useLive((state) => state.follow);
 
   return (
-    <aside aria-label={t("live.title")} className="flex min-h-0 w-[min(38%,520px)] min-w-[280px] flex-none flex-col border-s border-border bg-card font-mono text-small">
+    <aside aria-label={t("live.title")} style={overlay ? undefined : { width }} className={cn("flex min-h-0 flex-none flex-col border-s border-border bg-card font-mono text-small", overlay && "absolute inset-y-0 end-0 z-30 w-[min(520px,100%)] shadow-lg")}>
       <header className="flex flex-none items-center gap-2 border-b border-border px-3 py-1.5">
         <span aria-hidden="true" className="text-primary">❯</span>
         <span className="text-foreground">{t("live.title")}</span>

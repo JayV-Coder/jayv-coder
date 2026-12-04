@@ -131,7 +131,7 @@ export function coreSnapshot(): CoreSnapshot {
     settings, defaults: settings, expertise: "senior",
     gate: { scopeDemand: [0.3, 0.5, 0.7], blockMargin: 0.15, weights: {}, scopeLevels: ["small change", "feature", "whole system"], noulLine: 0.5 },
     levels: [level("starter", [0.5, 0.7, 0.85]), level("junior", [0.4, 0.6, 0.8]), level("mid", [0.35, 0.55, 0.75]), level("senior", [0.3, 0.5, 0.7]), level("architect", [0.25, 0.45, 0.65])],
-    suggestion: null, leanCode: true, confidenceRange: [0.3, 0.95], budgetRange: [1000, 200_000], cacheTtlRange: [0, 86_400], version: APP_VERSION,
+    suggestion: null, auto: { enabled: true, lastChange: null }, leanCode: true, confidenceRange: [0.3, 0.95], budgetRange: [1000, 200_000], cacheTtlRange: [0, 86_400], version: APP_VERSION,
   };
 }
 
@@ -376,7 +376,8 @@ function globalUsage(chatsList: Chat[]): UsageReport {
       { agent: "claude", window: "week", usedPercent: 61, resetsAt: new Date(NOW + 3 * 86_400_000).toISOString(), plan: "Max", capturedAt: at(5) },
       { agent: "codex", window: "session", usedPercent: 12, resetsAt: new Date(NOW + 4 * 3_600_000).toISOString(), plan: "Plus", capturedAt: at(5) },
     ],
-    jev: {
+    outcomes: { objectives: 14, turns: 96, verified: 61, failed: 7, unproven: 28, agentTokens: 4_049_000 },
+    jev: { baselineSamples: 40, baselineReady: true,
       work: { "entry:pass": 91, "entry:ask": 5, "entry:block": 1, "exit:cleared": 86, "exit:held": 2, cache_hit: 14, cache_miss: 40, secret_redacted: 3, file_withheld: 1, session_resumed: 38, note_learned: 4, answer_recalled: 6 },
       saved: { blocked: 12_400 },
     },

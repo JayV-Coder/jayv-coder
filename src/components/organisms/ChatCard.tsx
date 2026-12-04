@@ -15,22 +15,22 @@ export function ChatCard({ chat, onOpen, onDelete }: { chat: Chat; onOpen: () =>
   const t = useT();
   const feed = useGate((state) => state.feed);
   const last = chat.lastPrompt ?? [...chat.messages].reverse().find((message) => message.role === "user")?.content;
+  const pass = lastGatePass(feed, chat.id);
   const said = last === undefined ? undefined : shownText(last);
   return (
     <YardCard
       onOpen={onOpen}
-      actions={(
+      corner={(
         <ConfirmAction title={t("chat.delete.title")} description={t("chat.delete.description", { title: chat.title })} onConfirm={onDelete}>
-          <Button variant="ghost" size="sm" className="ms-auto text-muted-foreground hover:text-destructive">
+          <Button variant="ghost" size="icon-sm" title={t("chat.delete.title")} aria-label={t("chat.delete.aria", { title: chatTitle(chat) })} className="text-muted-foreground hover:text-destructive">
             <Trash2Icon aria-hidden="true" />
-            {t("common.delete")}
           </Button>
         </ConfirmAction>
       )}
     >
       <span className="text-h2 font-semibold break-words">{chatTitle(chat)}</span>
       <span className="text-xs text-muted-foreground">{t("chat.createdAt", { date: formatSince(chat.createdAt) })}</span>
-      <GatePass pass={lastGatePass(feed, chat.id)} />
+      {pass && <GatePass pass={pass} />}
       <span className={cn("text-sm leading-relaxed text-muted-foreground", !said && "text-muted-foreground italic")}>
         {said ? shorten(said, 150) : t("chat.noPrompt")}
       </span>

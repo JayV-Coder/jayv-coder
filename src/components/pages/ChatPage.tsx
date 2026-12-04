@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { chatColumns, useElementWidth } from "@/modules/layout";
 import { loadLive, useLive } from "@/modules/live";
 import { useFeature } from "@/modules/plans";
 import { findChat, findProject, useWorkspace } from "@/modules/workspace";
@@ -20,14 +21,20 @@ export function ChatPage() {
   const liveAllowed = useFeature("liveFiles");
   const live = useLive((state) => (activeChatId ? state.panel[activeChatId] === true : false));
 
+  const [pageRef, width] = useElementWidth();
+  const [progress, setProgress] = useState({ width: 320, open: true });
+  const codeOpen = Boolean(chat && live && project?.rootPath.trim());
+  // Antes da primeira medida não há o que decidir: vale a janela larga.
+  const columns = chatColumns(width || 1600, { progressWidth: progress.width, progressOpen: progress.open, liveOpen: codeOpen });
+
   useEffect(() => {
     if (activeChatId) void loadLive(activeChatId).catch((error) => console.error("live files", error));
   }, [activeChatId]);
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div ref={pageRef} className="relative flex min-h-0 flex-1">
       {chat && (
-        <ProgressPanel chat={chat} />
+        <ProgressPanel chat={chat} pageWidth={width || 1600} fitted={columns.progress} onLayout={setProgress} />
       )}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Timeline chat={chat} project={project} />
@@ -46,7 +53,7 @@ export function ChatPage() {
           )}
         </div>
       </div>
-      {chat && live && project?.rootPath.trim() && <LivePanel chat={chat} project={project} files={liveAllowed} />}
+      {chat && codeOpen && project && <LivePanel chat={chat} project={project} files={liveAllowed} width={columns.liveWidth} overlay={columns.live === "overlay"} />}
     </div>
   );
 }
