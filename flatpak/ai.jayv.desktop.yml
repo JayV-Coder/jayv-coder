@@ -5,6 +5,9 @@ runtime: org.gnome.Platform
 runtime-version: "48"
 sdk: org.gnome.Sdk
 command: jayv-launch
+# Sem isto o CMake instala em /app/lib64, onde o pkg-config e o carregador não procuram.
+build-options:
+  libdir: /app/lib
 finish-args:
   - --share=ipc
   - --share=network
