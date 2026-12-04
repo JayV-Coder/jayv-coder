@@ -52,9 +52,12 @@ jobs:
       - name: Empacotar
         run: |
           git clone --depth 1 https://github.com/flathub/shared-modules.git flatpak/shared-modules
-          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          # O Flathub às vezes responde com erro passageiro (redirecionamento em
+          # laço): tenta de novo antes de desistir.
+          retry() { for wait in 15 30 60 120; do "$@" && return; sleep "$wait"; done; "$@"; }
+          retry flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
-          flatpak-builder --user --install-deps-from=flathub --force-clean --repo=flatpak/repo flatpak/build flatpak/ai.jayv.desktop.yml
+          retry flatpak-builder --user --install-deps-from=flathub --force-clean --repo=flatpak/repo flatpak/build flatpak/ai.jayv.desktop.yml
           flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/repo "JayV_${version}_x86_64.flatpak" ai.jayv.desktop
 
       - uses: actions/upload-artifact@v4
