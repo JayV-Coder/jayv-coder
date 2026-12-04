@@ -39,6 +39,7 @@ jobs:
     outputs:
       release_id: ${{ steps.release.outputs.result }}
       body: ${{ steps.release.outputs.body }}
+      tag: ${{ steps.release.outputs.tag }}
     steps:
       # O histórico inteiro: as notas saem do `git log` entre dois releases.
       - uses: actions/checkout@v4
@@ -104,6 +105,7 @@ jobs:
               require("./.github/scripts/whats-new.cjs").whatsNewComment(),
             ].join("\n");
             core.setOutput("body", body);
+            core.setOutput("tag", tag);
 
             if (found) {
               core.notice(`Atualizando os instaladores e as notas do release ${tag}.`);
@@ -197,11 +199,23 @@ jobs:
           script: |
             await github.rest.repos.updateRelease({ owner: process.env.RELEASES_OWNER, repo: process.env.RELEASES_REPO, release_id: Number(process.env.RELEASE_ID), draft: false });
 
+  # O Flatpak entra depois de publicado (o rascunho não se acha pela tag) e
+  # não segura o release: se falhar, os outros instaladores já saíram.
+  flatpak:
+    name: Flatpak
+    needs: [prepare, publish]
+    uses: ./.github/workflows/flatpak.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
+    secrets:
+      RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+
   # O README do repositório de releases lista os instaladores de cada versão
   # por sistema; é refeito depois de cada release publicado.
   readme:
     name: README dos releases
-    needs: publish
+    needs: [publish, flatpak]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     uses: ./.github/workflows/releases-readme.yml
     secrets:
       RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
@@ -212,6 +226,7 @@ jobs:
   docs:
     name: Documentação dos releases
     needs: readme
+    if: ${{ !cancelled() && needs.readme.result == 'success' }}
     uses: ./.github/workflows/releases-docs.yml
     secrets:
       RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}

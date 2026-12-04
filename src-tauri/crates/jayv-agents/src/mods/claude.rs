@@ -75,8 +75,12 @@ pub(crate) const SYMBOL_SERVER_TOOLS:&str="mcp__jayv";
 /// A configuração MCP que sobe este mesmo executável como `jayv mcp`. O agente
 /// roda na pasta do projeto, e o servidor indexa a pasta onde nasce.
 fn symbol_server_config()->Option<String> {
-    let executable=std::env::current_exe().ok()?;
-    Some(serde_json::json!({"mcpServers":{"jayv":{"command":executable.display().to_string(),"args":["mcp"]}}}).to_string())
+    let (command,args)=match std::env::var("FLATPAK_ID") {
+        // No Flatpak o agente roda no host, onde o caminho do executável não existe.
+        Ok(app)=>("flatpak".to_string(),vec!["run".to_string(),"--command=jayv".into(),app,"mcp".into()]),
+        Err(_)=>(std::env::current_exe().ok()?.display().to_string(),vec!["mcp".to_string()]),
+    };
+    Some(serde_json::json!({"mcpServers":{"jayv":{"command":command,"args":args}}}).to_string())
 }
 
 impl ClaudeOptions {

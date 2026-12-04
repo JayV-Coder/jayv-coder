@@ -1,0 +1,32 @@
+#!/usr/bin/bash
+# Entrada do JayV no Flatpak. Os agentes, o git e as validações são programas
+# da máquina: cada executável do PATH do host vira um atalho para o `host-shim`,
+# posto à frente no PATH do sandbox. O núcleo os acha e os abre como sempre.
+set -u
+cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+shims="${XDG_RUNTIME_DIR:-$cache}/app/${FLATPAK_ID:-ai.jayv.desktop}/shims"
+rm -rf "$shims"
+# O /tmp do sandbox não existe no host: o que o app escreve para os agentes
+# (uso, cópias de trabalho) fica numa pasta que os dois enxergam.
+export TMPDIR="$cache/tmp"
+mkdir -p "$shims" "$TMPDIR"
+
+# O PATH de um shell interativo de login: é nele que nvm e companhia entram.
+host_path=$(timeout 10 flatpak-spawn --host bash -lic 'printf "\n__PATH__%s\n" "$PATH"' 2>/dev/null </dev/null | sed -n 's/^__PATH__//p' | tail -n1)
+export JAYV_HOST_PATH="${host_path:-/usr/local/bin:/usr/bin:/bin}"
+
+flatpak-spawn --host bash -c 'IFS=:; shopt -s nullglob; for dir in $1; do for file in "$dir"/*; do [[ -f $file && -x $file ]] && printf "%s\n" "${file##*/}"; done; done' _ "$JAYV_HOST_PATH" </dev/null |
+sort -u | while IFS= read -r name; do
+    case "$name" in
+        # Abrir links e falar com o portal continua dentro do sandbox.
+        flatpak|flatpak-*|xdg-*|gio|dbus-*|jayv|jayv-launch) ;;
+        *) ln -s /app/bin/host-shim "$shims/$name" ;;
+    esac
+done
+
+# O ambiente de partida: o shim só leva ao host o que o app mudar depois.
+export JAYV_BASE_ENV="$shims/.base-env"
+export PATH="$shims:$PATH"
+env -0 > "$JAYV_BASE_ENV"
+chmod 600 "$JAYV_BASE_ENV"
+exec /app/bin/jayv "$@"

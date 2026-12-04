@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=JayV
+Comment=Orquestrador de agentes de IA local
+Exec=jayv-launch %u
+Icon=ai.jayv.desktop
+Categories=Development;
+MimeType=x-scheme-handler/jayv;
+Terminal=false

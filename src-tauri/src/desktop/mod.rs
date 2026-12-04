@@ -194,6 +194,9 @@ fn keep_webkit_off_dmabuf() {
     }
 }
 
+/// Se o app roda dentro do pacote Flatpak.
+fn flatpak()->bool { std::env::var_os("FLATPAK_ID").is_some() }
+
 pub fn run_desktop(config_path:PathBuf,root:PathBuf)->anyhow::Result<()> {
     crate::lockdown::strip_inspector_switches();
     #[cfg(target_os = "linux")]
@@ -228,7 +231,6 @@ pub fn run_desktop(config_path:PathBuf,root:PathBuf)->anyhow::Result<()> {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(desk).manage(facts).manage(workspace).manage(bell).manage(sync_bell).manage(connectivity).manage(session)
         .manage(live::SharedLive::default())
@@ -238,16 +240,19 @@ pub fn run_desktop(config_path:PathBuf,root:PathBuf)->anyhow::Result<()> {
         .manage(tray::TrayReady::default())
         .on_window_event(tray::on_window_event)
         .setup(move |app|{
+            if !flatpak() { app.handle().plugin(tauri_plugin_updater::Builder::new().build())?; }
             // Em desenvolvimento e no AppImage o esquema `jayv://` não vem do
             // instalador: registra na partida. Falhar só desliga o login pelo
             // GitHub, não o app.
             #[cfg(any(target_os = "linux", windows))] {
                 use tauri_plugin_deep_link::DeepLinkExt;
-                if let Err(error)=app.deep_link().register_all() {eprintln!("deep link: {error}");}
+                // No Flatpak o esquema vem do `.desktop` do pacote.
+                if !flatpak() && let Err(error)=app.deep_link().register_all() {eprintln!("deep link: {error}");}
             }
             let handle=app.handle().clone();
             tray::install(&handle);
-            tauri::async_runtime::spawn(tray::watch_updates(handle.clone()));
+            // O Flatpak se atualiza instalando o pacote novo, não por dentro.
+            if !flatpak() { tauri::async_runtime::spawn(tray::watch_updates(handle.clone())); }
             let workspace=app.state::<SharedWorkspace>().inner().clone();
             let bell=app.state::<QueueBell>().inner().clone();
             let sync_bell=app.state::<SyncBell>().0.clone();

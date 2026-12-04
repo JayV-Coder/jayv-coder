@@ -10,3 +10,8 @@ src-tauri/gen/
 /supabase/.temp/
 /supabase/.branches/
 /tools/mod-shots/.cache/
+/flatpak/jayv
+/flatpak/shared-modules/
+/flatpak/build/
+/flatpak/repo/
+/.flatpak-builder/
